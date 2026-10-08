@@ -30,6 +30,12 @@ except Exception:
         ctypes.windll.user32.SetProcessDPIAware()
     except Exception:
         pass
+    
+###test
+import pyperclip
+import tkinter
+import win32clipboard
+###end test
 
 def resource_path(relative_path):
     """
@@ -286,9 +292,106 @@ def search_and_click(image_path, method=cv2.TM_CCOEFF_NORMED, confidence_thresho
                 return click_match(max_loc, w_new, h_new)
     return False
 
+###test
+def try_all_clipboard_methods():
+    """
+    Attempts to extract clipboard text using 5 distinct methods.
+    Logs pass/fail for each and returns the first successful result.
+    """
+    methods = {}
+    
+    # Method 1: pywin32 Standard Text
+    if win32clipboard:
+        try:
+            win32clipboard.OpenClipboard()
+            # CF_TEXT = 1
+            methods['win32_standard'] = win32clipboard.GetClipboardData(1)
+            win32clipboard.CloseClipboard()
+        except Exception as e:
+            try: win32clipboard.CloseClipboard()
+            except: pass
+            methods['win32_standard'] = None
+
+    # Method 2: pywin32 Unicode Text (More reliable for modern Windows)
+    if win32clipboard:
+        try:
+            win32clipboard.OpenClipboard()
+            # CF_UNICODETEXT = 13
+            methods['win32_unicode'] = win32clipboard.GetClipboardData(13)
+            win32clipboard.CloseClipboard()
+        except Exception as e:
+            try: win32clipboard.CloseClipboard()
+            except: pass
+            methods['win32_unicode'] = None
+            
+    # Method 3: Pyperclip
+    if pyperclip:
+        try:
+            methods['pyperclip'] = pyperclip.paste()
+        except Exception:
+            methods['pyperclip'] = None
+
+    # Method 4: Tkinter Built-in GUI Library fallback
+    try:
+        root = tkinter.Tk()
+        root.withdraw() # Keep the window hidden
+        methods['tkinter'] = root.clipboard_get()
+        root.destroy()
+    except Exception:
+        methods['tkinter'] = None
+        
+    # Method 5: Pure ctypes (Zero-dependency Windows API fallback)
+    try:
+        if ctypes.windll.user32.OpenClipboard(None):
+            # 13 is CF_UNICODETEXT
+            h_clip_mem = ctypes.windll.user32.GetClipboardData(13)
+            if h_clip_mem:
+                GlobalLock = ctypes.windll.kernel32.GlobalLock
+                GlobalLock.argtypes = [ctypes.c_void_p]
+                GlobalLock.restype = ctypes.c_void_p
+                
+                GlobalUnlock = ctypes.windll.kernel32.GlobalUnlock
+                GlobalUnlock.argtypes = [ctypes.c_void_p]
+                
+                p_box = GlobalLock(h_clip_mem)
+                if p_box:
+                    methods['ctypes_pure'] = ctypes.c_wchar_p(p_box).value
+                    GlobalUnlock(h_clip_mem)
+            ctypes.windll.user32.CloseClipboard()
+    except Exception:
+        methods['ctypes_pure'] = None
+        
+    # Print the testing diagnostic matrix
+    print("\n=== CLIPBOARD EXTRACTION DIAGNOSTICS ===")
+    successful_payload = None
+    
+    for name, result in methods.items():
+        if result and str(result).strip():
+            print(f"  [PASS] {name:<15} : Successfully grabbed data.")
+            if not successful_payload:
+                # --- NEW FORMATTING NORMALIZATION ---
+                # Decode bytes to string if win32_standard returned a byte object
+                if isinstance(result, bytes):
+                    try:
+                        result = result.decode('utf-8', errors='ignore')
+                    except Exception:
+                        result = result.decode('ansi', errors='ignore')
+                
+                # Enforce standard Windows line endings (\r\n) that your script expects
+                result = result.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '\r\n')
+                successful_payload = str(result)
+        else:
+            print(f"  [FAIL] {name:<15} : Failed to extract text.")
+    
+    print("========================================\n")
+    return successful_payload
+
+###end test
+
 def main():
     list_windows()
     print(get_username())
+    try_all_clipboard_methods()
       
 if __name__ == "__main__":
     main()

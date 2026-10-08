@@ -204,6 +204,14 @@
   {
    "optionDest": "hiddenimports",
    "value": "getpass"
+  },
+  {
+   "optionDest": "datas",
+   "value": "C:/Users/NM347247/OneDrive - Northwestern Medicine/Documents/GitHub/Auto Dictation/tests;tests/"
+  },
+  {
+   "optionDest": "datas",
+   "value": "C:/Users/NM347247/OneDrive - Northwestern Medicine/Documents/GitHub/Auto Dictation/tests/epic_uia_sniffer.py;."
   }
  ],
  "nonPyinstallerOptions": {

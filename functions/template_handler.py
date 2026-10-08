@@ -58,7 +58,8 @@ acronym_dict: dict = {
     "fn": "from the nipple",
     "t.i": "terminal ileum",
     "cx": "cervical",
-    "roi#": "roi #"
+    "roi#": "roi #",
+    "icv": "ileocecal valve"
 }
 
 all_caps_list: list = [
@@ -118,7 +119,7 @@ synonym_dict: dict= {
     'spine': [''],
     'pancreas': [''],
     'intestine': [''],
-    'duodenum': ['duodenal', 'small bowel'],
+    'duodenum': ['duodenal', 'small bowel', 'duodenitis'],
     'ear': [''],
     'endocervix': ['endocervical'],
     'fallopian tube': [''],

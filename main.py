@@ -34,5 +34,24 @@ def resource_path(relative_path):
 def main():
     gui = top_level_gui.TopLevelGUI()
 
+"""     from functions import epic_control
+    ec = epic_control.EpicControlNative()
+
+    print(f"TESTING: status of get_specimens = {ec.get_specimens()}")
+    print(f"TESTING: status of process_specimens = {ec.process_specimens()}")
+    print(f"TESTING: safe_automation results: {ec.run_safe_automation()}")
+
+    try:
+        from tests import epic_uia_sniffer
+        import time
+        ec.click_specimen_coords()
+        time.sleep(1)
+        epic_uia_sniffer.main()
+    except Exception as e:
+        print(f"ERROR: Unable to save UIA elements. Error: {e}")
+    
+    
+    gui = top_level_gui.TopLevelGUI() """
+
 if __name__ == "__main__":
     main()

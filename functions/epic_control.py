@@ -130,38 +130,34 @@ class EpicControlNative:
         time.sleep(0.05)
 
     def click_specimens(self):
-        raw_clipboard = None
-        computer_control.empty_clipboard()
+        try:
+            start_clipboard = computer_control.grab_clipboard()
+        except:
+            start_clipboard = None
+            
+        if start_clipboard:
+            print(f"INFO: Clipboard not empty at start: starting clipboard:\n   ================ \n   {start_clipboard}\n   ================")
+            computer_control.empty_clipboard()
+            print(f"INFO: Clipboard status after deletion: clipboard:\n   ================ \n   {computer_control.grab_clipboard()}\n   ================")
+            
+        time.sleep(0.05)
         self.click_specimen_coords()
         self.copy_all_specimens()
         time.sleep(0.05)
         
-        try:
-            #raw_clipboard = pyperclip.paste()
-            raw_clipboard = computer_control.grab_clipboard()
-            print(f"TESTING: clipboard contents after initial: {raw_clipboard}")
-        except pyperclip.PyperclipException as e:
-            print(f"ERROR: Error accessing clipboard. Trying backup: {e}")
-            raw_clipboard = pyperclip.paste()
-            print(f"TESTING: clipboard contents after backup: {raw_clipboard}")
-            
+        raw_clipboard = computer_control.try_all_clipboard_methods()
+        time.sleep(0.05)    
         if not raw_clipboard:
-            print(f"WARN: Failed to grab specimen information from the clipboard during click_specimens. Attempting backup...\n   raw_clipboard = {raw_clipboard}")
-            self.click_specimen_coords()
-            time.sleep(0.1)
-            self.copy_all_specimens()
-            time.sleep(0.5)
-            
-            try:
-                raw_clipboard = pyperclip.paste()
-            except pyperclip.PyperclipException as e:
-                print(f"ERROR: Error accessing clipboard: {e}")
-            
-            if not raw_clipboard:
-                print(f"WARN: Unable to grab specimen information from the clipboard during click_specimens.\n   raw_clipboard = {raw_clipboard}")
-                return False
+            print("ERROR: Ultimate clipboard retrieval failure across all strategies.")
+            return False
         
         self.raw_clipboard = raw_clipboard
+        if start_clipboard:
+            try:
+                computer_control.set_clipboard(start_clipboard)
+                time.sleep(0.05)
+            except:
+                print(f"WARN: Unable to set clipboard back to original state: starting clipboard: {start_clipboard}")
         return True
             
     def click_specimen_coords(self):
@@ -169,11 +165,16 @@ class EpicControlNative:
         specimen_image.wait('visible', timeout=1)
         specimen_image.click_input("right")
 
-        #rect = specimen_image.rectangle()
-        #click_x = rect.left + (rect.width() // 2)
-        #click_y = rect.top + (rect.height() // 2)
-        
-        #pyautogui.click(click_x, click_y, duration=0.1, button="right")
+        try:
+            specimen_image.wait('visible', timeout=1)
+        except:
+            from tests import epic_uia_sniffer
+            print(f"ERROR: Timeout waiting for 'specimens' tab to appear.")
+            epic_uia_sniffer.main()
+        try:
+            specimen_image.click_input("right")
+        except:
+            print(f"ERROR: Unable to click 'specimens' button.")
         
     def copy_all_specimens(self):
         #for _ in range(4):
@@ -185,8 +186,16 @@ class EpicControlNative:
             class_name="cmBtn imgBtn",
             #control_type="cmBtn"
         )
-        copy_button.wait('visible', timeout=1)
-        copy_button.click_input()
+        try:
+            copy_button.wait('visible', timeout=1)
+        except:
+            from tests import epic_uia_sniffer
+            print(f"ERROR: Timeout waiting for 'copy all' button to appear.")
+            epic_uia_sniffer.main()
+        try:
+            copy_button.click_input()
+        except:
+            print(f"ERROR: Unable to click 'copy all' button.")
           
     def get_specimens(self):
         status = None
@@ -213,57 +222,80 @@ class EpicControlNative:
                 
             except Exception as e:
                 print(f"ERROR: Execution failed: {e}")
-        # print(f"INFO: get_specimens status: {status}")
         return status
 
     def process_specimens(self):
-        input_list = self.raw_clipboard.splitlines(True)
-        i=0
-        while i < len(input_list):
-            check_list = input_list[i].split()
-            try:
-                if check_list[0]=="ID" and check_list[1]=="Protocol":
-                    table_start = i
-            except:
-                pass
-            i += 1
-        table_start_list = input_list[table_start:]
-        combined_list = []
-        for element in table_start_list:
-            element = element.replace("\t", "|")
-            if element==f"\r\n":
-                pass
-            element = element.replace("\r\n", "")
-            combined_list.append(element)
-        
-        id = ""
-        protocol = ""
-        description = ""
+        text = str(self.raw_clipboard) if self.raw_clipboard else ""
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+
         parts_dict = {}
-        for element in combined_list[1:]:
-            parts = element.split("|")
-            if re.match(r"^[A-Z]{1,2}\s?\|", element):
-                id = parts[0].strip()
-                protocol = parts[1]   
-                if not parts[2] == "Collected:":
-                    description = parts[3] 
-                if not id:
-                    print("ERROR: Specimen ID not found within the extracted specimens.")
-            elif re.match(r"^\|Attributes\:", element):
-                next
-            elif re.match(r"^\|Source\:", element):
-                next
-            elif re.match(r"^\|Description\:", element):
-                description = parts[2]
-            if id:
-                if protocol:
-                    if description:
-                        parts_dict[id] = [protocol, description]
-                        id = ""
-                        protocol = ""
-                        description = ""
-        return(parts_dict)
-    
+        
+        # Target column index mappings (will be detected dynamically)
+        id_idx = 0
+        protocol_idx = 1
+        desc_idx = None
+
+        for line in lines:
+            # --- HARD STOP CRITERIA ---
+            if re.match(r'^(Questions|Order Question|Linked Orders|Other Orders)', line, re.IGNORECASE):
+                break
+
+            # Normalize spaces/tabs into clean list elements
+            normalized = re.sub(r'(?:\t|\s{2,})', '|', line)
+            parts = [p.strip() for p in normalized.split('|') if p.strip()]
+            if not parts:
+                continue
+
+            # --- DYNAMIC HEADER DETECTION ---
+            # If the line contains layout header names, dynamically find where 'Description' lives
+            if "ID" in parts and "Protocol" in parts:
+                lower_parts = [p.lower() for p in parts]
+                if "description" in lower_parts:
+                    desc_idx = lower_parts.index("description")
+                    id_idx = lower_parts.index("id")
+                    protocol_idx = lower_parts.index("protocol")
+                continue
+
+            # --- PROCESS ROWS ---
+            # Look for a valid row starting with a isolated ID letter (A-Z)
+            if re.match(r'^[A-Z]{1,2}$', parts[0]):
+                row_id = parts[id_idx]
+                
+                # Pull protocol safely using our dynamic index mapping
+                row_protocol = parts[protocol_idx] if len(parts) > protocol_idx else ""
+                row_desc = ""
+
+                # 1. Inline extraction layout (The new user formats)
+                if desc_idx is not None and len(parts) > desc_idx:
+                    # Keep it only if it doesn't look like a date string fallback
+                    if not re.search(r'\d{2}/\d{2}/\d{2}', parts[desc_idx]):
+                        row_desc = parts[desc_idx]
+
+                # 2. Separate line text layout (Your format)
+                # If no inline description was found, parse downward looking for explicit "Description:" rows
+                if not row_desc:
+                    # Look ahead for a matching multi-line item block marker up until the next ID
+                    current_line_idx = lines.index(line) + 1
+                    while current_line_idx < len(lines):
+                        next_line = lines[current_line_idx]
+                        # Stop looking if we accidentally hit the footer block or the next Specimen row
+                        if re.match(r'^(Questions|Order Question|[A-Z]{1,2}\s)', next_line, re.IGNORECASE):
+                            break
+                        
+                        if next_line.lower().startswith("description:"):
+                            row_desc = next_line.split(":", 1)[1].strip()
+                            break
+                        current_line_idx += 1
+
+                # If we successfully extracted standard structural blocks, register it
+                if row_id and row_protocol:
+                    parts_dict[row_id] = [row_protocol, row_desc]
+
+        if not parts_dict:
+            print(f"ERROR: Parser failed to extract any specimens. Raw clipboard: \n============== \n{computer_control.grab_clipboard()} \n==============\n")
+            
+        return parts_dict
+
     def run_safe_automation(self):
         stop_event = threading.Event()
         monitor_thread = threading.Thread(target=self.monitor_window, args=(stop_event,), daemon=True)
@@ -334,8 +366,9 @@ def main():
     #ec.navigate_to_specimens()
     #ec.click_specimen_coords()
     #ec.copy_all_specimens()
-    ec.click_specimens()
-    #print(ec.run_safe_automation())
+    print(f"TESTING: status of get_specimens = {ec.get_specimens()}")
+    print(f"TESTING: status of process_specimens = {ec.process_specimens()}")
+    #print(f"INFO: safe_automation results: {ec.run_safe_automation()}")
     #ec.select_drop_down_template("alt+6", 3)
     
     end_time = time.perf_counter()

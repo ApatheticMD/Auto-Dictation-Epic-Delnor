@@ -34,7 +34,12 @@ typo_dict: dict = {
     "junciton": "junction",
     "heptaic": "hepatic",
     "recatal": "rectal",
-    "anestomosis": "anastomosis"
+    "anestomosis": "anastomosis",
+    "endometriam": "endometrium",
+    "biopisies": "biopsies",
+    "biopises": "biopsies",
+    "distsal": "distal",
+    
 }
 
 acronym_dict: dict = {
@@ -59,14 +64,18 @@ acronym_dict: dict = {
     "t.i": "terminal ileum",
     "cx": "cervical",
     "roi#": "roi #",
-    "icv": "ileocecal valve"
+    "icv": "ileocecal valve",
+    "ln":"lymph node",
+    "lns":"lymph nodes",
+    "hx": "history",
 }
 
 all_caps_list: list = [
     'leep', 'leep,',
     'roi', 'roi,',
     'ti', 'ti,',
-    'mri', 'mri,'
+    'mri', 'mri,',
+    r'roi#[0-9]',
 ]
 
 all_lower_list: list = [
@@ -112,6 +121,7 @@ synonym_dict: dict= {
     'conjunctiva': [''],
     'cornea': [''],
     'cul-de-sac': [''],
+    'curettage': ['curretage', 'curetting', 'curettings'],
     'other': [''],
     'oral cavity': [''],
     'ovary': [''],
@@ -134,7 +144,7 @@ synonym_dict: dict= {
     'stomach': ['gastric'],
     'gastroesophageal junction': [''],
     'heart': [''],
-    'hemorrhoids': [''],
+    'hemorrhoids': ['hemorrhoid'],
     'hernia sac': [''],
     'hydrocele sac': [''],
     'vaginal opening': [''],
@@ -380,8 +390,32 @@ class SignoutCleanup:
             elif " r/o" in description:
                 description = description.split("r/o")
                 self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " to r.o." in description:
+                description = description.split(" to r.o.")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " r.o." in description:
+                description = description.split(" r.o.")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " to r.o" in description:
+                description = description.split(" to r.o")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " r.o" in description:
+                description = description.split(" r.o")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " for celiac" in description:
+                description = description.split(" for celiac")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " for h. pylori" in description:
+                description = description.split(" for h. pylori")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
             elif " to h. pylori" in description:
-                description = description.split("to h.")
+                description = description.split(" to h. pylori")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " for history of" in description:
+                description = description.split(" for history of")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " history of" in description:
+                description = description.split(" history of")
                 self.template_dict[key] = self.template_dict[key][0], description[0]
                 
             description = self.template_dict[key][1].lower()

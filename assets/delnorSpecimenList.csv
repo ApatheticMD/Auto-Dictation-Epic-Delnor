@@ -1,7 +1,9 @@
 ﻿n,Specimen_Type,Organ,Procedure,Smartlist,Gross_Default
+Abdominoplasty,Miscellaneous,None,Abdominoplasty,None,Fresh
 Abscess ,Miscellaneous,None,Aspiration,None,Fresh
 Adenoid biopsy ,ENT,Adenoids,Biopsy,None,Formalin
 Adenoid(s) ,ENT,Adenoids,Adenoidectomy,None,Formalin
+Adenoids,ENT,Adenoids,Adenoidectomy,None,Formalin
 Adipose tissue ,Soft Tissue,Soft Tissue,Excision,None,Formalin
 Adrenal Biopsy ,Endocrine,Adrenal gland,Biopsy,None,Formalin
 "Adrenal, biopsy ",Endocrine,Adrenal gland,Biopsy,None,Formalin
@@ -15,6 +17,7 @@ Anal Biopsy ,Gastroenteric,Anus,Biopsy,None,Formalin
 Anal Condyloma ,Gastroenteric,Anus,Biopsy,None,Formalin
 Anastomosis biopsy ,Gastroenteric,Anastomosis,Biopsy,None,Formalin
 Aneurysm ,Cardiovascular,Blood vessel,Aneurysm Repair,None,Formalin
+Appendix,Gastroenteric,Appendix,Appendectomy,None,Formalin
 "Appendix, appendicitis ",Gastroenteric,Appendix,Appendectomy,None,Formalin
 "Appendix, incidental ",Gastroenteric,Appendix,Appendectomy,None,Formalin
 Artery ,Cardiovascular,Blood vessel,Arterectomy,None,Formalin
@@ -62,8 +65,10 @@ Cervical polyp ,Gynecologic,Cervix,Polypectomy,{cervpol:71140},Formalin
 Cholesteatoma ,ENT,Skin,Biopsy,None,Formalin
 Clot ,Hematologic,Clot,Removal,None,Formalin
 Colon resection ,Gastroenteric,Colon,Resection,None,Formalin
+Colon biopsy ,Gastroenteric,Colon,Biopsy,{colbio:70805},Formalin
 "Colon, biopsy ",Gastroenteric,Colon,Biopsy,{colbio:70805},Formalin
 "Colon, colostomy ",Gastroenteric,Colon,Colostomy Reversal,None,Formalin
+Colon polyp ,Gastroenteric,Colon,Polypectomy,{colpol:70786},Formalin
 "Colon, polyp ",Gastroenteric,Colon,Polypectomy,{colpol:70786},Formalin
 "Conjunctiva, biopsy ",Ophthalmalogic,Conjunctiva,Biopsy,None,Formalin
 "Cornary artery, biopsy ",Cardiovascular,Blood vessel,Biopsy,None,Formalin
@@ -102,6 +107,7 @@ Eye ,Ophthalmalogic,Eye,Enucleation,None,Formalin
 Eye lesion ,Ophthalmalogic,Eye,Biopsy,None,Formalin
 "Eye, Pterygium ",Ophthalmalogic,Eye,Excision,None,Formalin
 Fallopian tube ,Gynecologic,Fallopian Tube,Salpingectomy,None,Formalin
+"Fallopian tube, bilateral",Gynecologic,Fallopian Tubes,Bilateral Salpingectomy,None,Formalin
 "Fallopian tube, biopsy ",Gynecologic,Fallopian Tube,Biopsy,None,Formalin
 "Fat Pad, Biopsy ",Miscellaneous,Soft Tissue,Biopsy,None,Formalin
 Femoral head ,Orthopedic,Bone,Arthroplasty,None,Fresh
@@ -178,6 +184,7 @@ Myoma ,Soft Tissue,Soft Tissue,Resection,None,Formalin
 Nail/nail bed ,Dermatologic,Nail,Clipping,None,Fresh
 "Nasal, biopsy ",ENT,Sinonasal Cavity,Biopsy,None,Formalin
 "Nasal, polyp ",ENT,Sinonasal Cavity,Polypectomy,None,Formalin
+Nasal septum ,ENT,Sinonasal Cavity,Septoplasty,None,Formalin
 "Nasal, septum ",ENT,Sinonasal Cavity,Septoplasty,None,Formalin
 "Nasal, turbinates ",ENT,Sinonasal Cavity,Turbinatectomy,None,Formalin
 Nasolacrimal duct ,Ophthalmalogic,Nasolacrimal Duct,Excision,None,Formalin
@@ -232,10 +239,12 @@ Prostate ,Urologic,Prostate,Radical Prostatectomy,None,Formalin
 "Prostate and Bladder, Resection ",Urologic,Prostate and Bladder,Cystoprostatectomy,None,Fresh
 "Prostate, needle biopsy ",Urologic,Prostate,Biopsy,None,Formalin
 "Prostate, resection ",Urologic,Prostate,Prostatectomy,None,Formalin
+Prostate TUR ,Urologic,Prostate,Transurethral Resection of Prostate Tissue,None,Formalin
 "Prostate, TUR ",Urologic,Prostate,Transurethral Resection of Prostate Tissue,None,Formalin
 Radical Masectomy ,Breast,Breast,Mastectomy,None,Fresh
-Rectal biopsy ,Gastroenteric,Rectum,Biopsy,{colbio:70805},Formalin
-Rectal polyp ,Gastroenteric,Rectum,Polypectomy,{colpol:70786},Formalin
+Rectal biopsy ,Gastroenteric,Colon,Biopsy,{colbio:70805},Formalin
+"Rectum, biopsy ",Gastroenteric,Colon,Biopsy,{colbio:70805},Formalin
+Rectal polyp ,Gastroenteric,Colon,Polypectomy,{colpol:70786},Formalin
 Rectocele ,Gastroenteric,Rectum,Colporrhaphy,None,Formalin
 Rectus muscle ,Miscellaneous,Muscle,Biopsy,None,Formalin
 Renal biopsy ,Urologic,Kidney,Biopsy,None,Formalin
@@ -272,6 +281,7 @@ Spermatocele ,Urologic,Spermatocele,Spermatocelectomy,None,Formalin
 Spleen ,Hematologic,Spleen,Splenectomy,None,Formalin
 Stereotactic breast core biopsy ,Breast,Breast,Stereotactic Biopsy,None,Formalin
 Stoma ,Gastroenteric,Stoma,Reversal,None,Formalin
+"Stomach, portion",Gastroenteric,Stomach,Sleeve Gastrectomy,None,Formalin
 Synovial cyst ,Orthopedic,Synovium,Biopsy,None,Formalin
 Synovium ,Orthopedic,Synovium,Biopsy,None,Formalin
 Teeth ,Oral,Tooth,Extraction,None,Fresh
@@ -293,6 +303,7 @@ Tonsil ,ENT,Tonsil,Tonsillectomy,None,Formalin
 Tonsil and/or Adenoids ,ENT,Tonsil,Tonsillectomy and Adenoidectomy,None,Formalin
 "Tonsil, biopsy ",ENT,Tonsil,Biopsy,None,Formalin
 Tonsils ,ENT,Tonsil,Tonsillectomy,None,Formalin
+"Tonsils, bilateral",ENT,Tonsils,Tonsillectomy,None,Formalin
 Touch prep (squash prep) ,Miscellaneous,Other,Other,None,Fresh
 Touch prep (squash prep) initial site ,Miscellaneous,Other,Other,None,Fresh
 Tracheal biopsy ,ENT,Trachea,Biopsy,None,Formalin

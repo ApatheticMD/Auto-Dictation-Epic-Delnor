@@ -9,6 +9,7 @@ import threading
 import pyautogui
 print(f"SETUP: Importing regex.")
 import re
+import string
 print(f"SETUP: Importing pyperclip.")
 import pyperclip
 import ctypes
@@ -225,6 +226,14 @@ class EpicControlNative:
         return status
 
     def process_specimens(self):
+        print("=== PROCESS_SPECIMENS DEBUG ===")
+        print(f"self.raw_clipboard exists: {self.raw_clipboard is not None}")
+
+        if self.raw_clipboard:
+            print(f"Length: {len(str(self.raw_clipboard))}")
+            print(f"First 500 chars:\n{str(self.raw_clipboard)[:500]}")
+        else:
+            print("self.raw_clipboard is None")
         text = str(self.raw_clipboard) if self.raw_clipboard else ""
         lines = [line.strip() for line in text.splitlines() if line.strip()]
 
@@ -258,8 +267,19 @@ class EpicControlNative:
 
             # --- PROCESS ROWS ---
             # Look for a valid row starting with a isolated ID letter (A-Z)
-            if re.match(r'^[A-Z]{1,2}$', parts[0]):
-                row_id = parts[id_idx]
+            
+            first_field = re.sub(
+                r'\s+Primary Specimen$',
+                '',
+                parts[0],
+                flags=re.IGNORECASE
+            )
+            print(f"LINE: {repr(line)}")
+            print(f"PARTS: {parts}")
+            #if re.match(r'^[A-Z]{1,2}$', parts[0]):
+            if re.match(r'^[A-Z]{1,2}$', first_field):
+                #row_id = parts[id_idx]
+                row_id = first_field
                 
                 # Pull protocol safely using our dynamic index mapping
                 row_protocol = parts[protocol_idx] if len(parts) > protocol_idx else ""
@@ -290,6 +310,14 @@ class EpicControlNative:
                 # If we successfully extracted standard structural blocks, register it
                 if row_id and row_protocol:
                     parts_dict[row_id] = [row_protocol, row_desc]
+
+        
+        print(
+            f"DEBUG SPECIMEN: "
+            f"row_id={repr(row_id)}, "
+            f"row_protocol={repr(row_protocol)}, "
+            f"row_desc={repr(row_desc)}"
+        )
 
         if not parts_dict:
             print(f"ERROR: Parser failed to extract any specimens. Raw clipboard: \n============== \n{computer_control.grab_clipboard()} \n==============\n")

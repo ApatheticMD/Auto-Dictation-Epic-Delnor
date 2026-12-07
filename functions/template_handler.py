@@ -39,7 +39,8 @@ typo_dict: dict = {
     "biopisies": "biopsies",
     "biopises": "biopsies",
     "distsal": "distal",
-    
+    "galbladder": "gallbladder",
+    "heaptic": "hepatic",
 }
 
 acronym_dict: dict = {
@@ -68,6 +69,7 @@ acronym_dict: dict = {
     "ln":"lymph node",
     "lns":"lymph nodes",
     "hx": "history",
+    "emr": "endoscopic mucosal resection",
 }
 
 all_caps_list: list = [
@@ -408,6 +410,9 @@ class SignoutCleanup:
             elif " for h. pylori" in description:
                 description = description.split(" for h. pylori")
                 self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " for h pylori" in description:
+                description = description.split(" for h pylori")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
             elif " to h. pylori" in description:
                 description = description.split(" to h. pylori")
                 self.template_dict[key] = self.template_dict[key][0], description[0]
@@ -416,6 +421,12 @@ class SignoutCleanup:
                 self.template_dict[key] = self.template_dict[key][0], description[0]
             elif " history of" in description:
                 description = description.split(" history of")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif " for microscopic" in description:
+                description = description.split(" for microscopic")
+                self.template_dict[key] = self.template_dict[key][0], description[0]
+            elif "send to histology" in description:
+                description = description.split("send to histology")
                 self.template_dict[key] = self.template_dict[key][0], description[0]
                 
             description = self.template_dict[key][1].lower()
@@ -553,7 +564,12 @@ class SignoutCleanup:
             if organ == "Gallbladder":
                 pass
             if organ == "Stomach":
-                pass
+                description = self.template_dict[key][1].lower().strip()
+
+                if "antrum body" in description:
+                    description = description.replace("antrum body", "antrum and body")
+
+                self.template_dict[key] = (self.template_dict[key][0], description)
             if organ == "Gastroesophageal Junction":
                 pass
             if organ == "Heart":
@@ -830,19 +846,26 @@ class SignoutCleanup:
     
     def signout_dict_to_string(self):
         return_string = ""
-        signout_format = "\t–"
+        signout_format = "\t– "
+        smart_template = True
+        editable_field = "***"
         if computer_control.get_username() == "NM347247":
             print(f"Greetings, Creator")
             signout_format = "   -"
+            smart_template = False
         for key in self.return_dict:
             specimen_name = self.template_dict[key][0].strip()
             smartlist = self.pull_smartlist(specimen_name)
             if smartlist:
-                print(f"INFO: Smartlist identified for specimen({specimen_name}): {smartlist}")
-                return_string = return_string + f"{key}: {self.return_dict[key]}\n{signout_format}{smartlist}\n\n"
+                if smart_template:
+                    print(f"INFO: Smartlist identified for specimen({specimen_name}): {smartlist}")
+                    return_string = return_string + f"{key}: {self.return_dict[key]}\n{signout_format}{smartlist}\n\n"
+                else:
+                    print(f"INFO: Smartlists disabled for user, using default.")
+                    return_string = return_string + f"{key}: {self.return_dict[key]}\n{signout_format}{editable_field}\n\n"
             else:
                 print(f"INFO: No smartlist identified for specimen ({specimen_name})")
-                return_string = return_string + f"{key}: {self.return_dict[key]}\n{signout_format}***\n\n"
+                return_string = return_string + f"{key}: {self.return_dict[key]}\n{signout_format}{editable_field}\n\n"
         return return_string.strip()
             
 def main():
